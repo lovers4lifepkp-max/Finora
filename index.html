@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071b3d"><meta name="description" content="FINORA Smart Money Manager">
+<link rel="manifest" href="manifest.json">
+<title>FINORA – Smart Money Manager</title>
+<style>
+:root{--navy:#071b3d;--blue:#1264d8;--green:#0b9d55;--red:#dc3545;--gold:#f4b400;--bg:#f2f6fc;--ink:#14233d;--muted:#6c7890}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Tamil",sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#061633,#0a3b7c);color:white;padding:22px 18px 26px;border-radius:0 0 24px 24px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#18a9ff,#f5c400);display:grid;place-items:center;color:#061633;font-size:25px;font-weight:900}
+h1{font-size:28px;margin:0;letter-spacing:1px}header small{color:#c7d9f5}.date{margin-top:18px;color:#e8f1ff;font-size:14px}
+main{max-width:850px;margin:auto;padding:16px}.balance{background:linear-gradient(120deg,#087b43,#0bb76a);color:white;padding:20px;border-radius:20px;box-shadow:0 8px 22px #0a8d4b30;margin-top:-2px}
+.balance small{opacity:.9}.balance strong{display:block;font-size:34px;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}.stat{background:white;border-radius:16px;padding:14px;box-shadow:0 3px 12px #12284a0d}.stat span{font-size:13px;color:var(--muted)}.stat b{display:block;font-size:21px;margin-top:5px}.income b{color:#078849}.expense b{color:#d52d40}.commission b{color:#7a36c8}
+.tabs{display:flex;gap:8px;overflow:auto;margin:18px 0 12px}.tab{border:0;border-radius:999px;padding:11px 15px;background:#e2eaf7;color:#18345f;font-weight:700;white-space:nowrap}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border-radius:18px;padding:17px;box-shadow:0 4px 18px #10284b0b;margin-bottom:14px}.panel h2{font-size:18px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:650;color:#44516a;margin:10px 0 5px}input,textarea{width:100%;border:1px solid #d7e0ee;border-radius:11px;padding:12px;font:inherit;background:#fbfdff;color:var(--ink)}input:focus,textarea:focus{outline:2px solid #9ac8ff;border-color:#4b9cff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:750;background:var(--blue);color:white;width:100%;margin-top:14px}.btn.secondary{background:#e8eef8;color:#18345f}.btn.danger{background:#fff0f1;color:#c32636;width:auto;padding:8px 12px;margin:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.record{border-top:1px solid #edf1f7;padding:12px 0}.record:first-of-type{border-top:0}.record b{display:block}.muted{color:var(--muted);font-size:12px}.amount{font-weight:800;color:#078849}.empty{text-align:center;color:var(--muted);padding:25px 8px}
+.hidden{display:none!important}.summaryline{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #edf1f7}.summaryline:last-child{border:0}
+footer{text-align:center;color:#8994a8;font-size:12px;padding:18px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">F</div><div><h1>FINORA</h1><small>SMART MONEY MANAGER</small></div></div><div class="date" id="today"></div></header>
+<main>
+<section class="balance"><small>கையில் மீதம் / NET BALANCE</small><strong id="balance">₹0.00</strong><small>மொத்த வரவு − செலவுகள் − கமிஷன்</small></section>
+<section class="cards">
+ <div class="stat income"><span>மொத்த வரவு / Income</span><b id="income">₹0</b></div>
+ <div class="stat expense"><span>மொத்த செலவு / Expenses</span><b id="expenses">₹0</b></div>
+ <div class="stat"><span>டீசல் / Fuel</span><b id="fuel">₹0</b></div>
+ <div class="stat commission"><span>கமிஷன் / Commission</span><b id="commission">₹0</b></div>
+</section>
+<nav class="tabs">
+<button class="tab active" data-tab="entry">＋ புதிய பதிவு</button><button class="tab" data-tab="records">கணக்குகள்</button><button class="tab" data-tab="report">ரிப்போர்ட்</button><button class="tab" data-tab="settings">அமைப்புகள்</button>
+</nav>
+<section id="entry" class="panel">
+<h2>புதிய வரவு / செலவு பதிவு</h2>
+<form id="entryForm">
+<label>தேதி / Date</label><input type="date" id="date" required>
+<label>வாடிக்கையாளர் / விவரம்</label><input id="party" placeholder="உதா: வாடகை, வாடிக்கையாளர் பெயர்">
+<div class="grid">
+<div><label>வாடகை வரவு (₹)</label><input id="incomeInput" type="number" min="0" step=".01" value="0"></div>
+<div><label>டீசல் செலவு (₹)</label><input id="fuelInput" type="number" min="0" step=".01" value="0"></div>
+<div><label>மற்ற செலவுகள் (₹)</label><input id="otherInput" type="number" min="0" step=".01" value="0"></div>
+<div><label>கமிஷன் (%)</label><input id="rateInput" type="number" min="0" max="100" step=".1" value="10"></div>
+</div>
+<label>குறிப்பு / Notes</label><textarea id="notes" rows="2" placeholder="விருப்பப்பட்டால் எழுதவும்"></textarea>
+<div class="summaryline"><span>கமிஷன் தொகை</span><b id="previewCommission">₹0.00</b></div>
+<div class="summaryline"><span>இந்த பதிவின் மீதி</span><b id="previewNet">₹0.00</b></div>
+<button class="btn" type="submit">பதிவை சேமிக்கவும் / Save Entry</button>
+</form>
+</section>
+<section id="records" class="panel hidden"><div class="row"><h2>பதிவு செய்யப்பட்ட கணக்குகள்</h2><button class="btn secondary" style="width:auto;margin:0" id="csvBtn">CSV</button></div><div id="recordList"></div></section>
+<section id="report" class="panel hidden"><h2>மாதாந்திர ரிப்போர்ட்</h2><label>மாதம் தேர்வு</label><input type="month" id="monthPick"><div id="reportBody"></div></section>
+<section id="settings" class="panel hidden"><h2>அமைப்புகள்</h2><label>இயல்புநிலை கமிஷன் (%)</label><input type="number" id="defaultRate" min="0" max="100" step=".1" value="10"><button class="btn" id="saveSettings">அமைப்புகளை சேமிக்கவும்</button><p class="muted">உங்கள் பதிவுகள் இந்த மொபைல் உலாவியில் சேமிக்கப்படும். இந்த மொபைலின் browser data அழிக்கப்பட்டால் பதிவுகள் நீங்கலாம். அவ்வப்போது CSV ஏற்றுமதி செய்து வைத்துக்கொள்ளவும்.</p></section>
+<footer>FINORA • Plan · Track · Grow</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2}).format(Number(n)||0);
+let data=JSON.parse(localStorage.getItem('finora_entries')||'[]');
+let settings=JSON.parse(localStorage.getItem('finora_settings')||'{"rate":10}');
+const today=new Date(); $('today').textContent=today.toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('date').value=today.toISOString().slice(0,10);$('monthPick').value=today.toISOString().slice(0,7);$('defaultRate').value=settings.rate;$('rateInput').value=settings.rate;
+function totals(items){let inc=0,fuel=0,other=0,comm=0;items.forEach(x=>{inc+=x.income;fuel+=x.fuel;other+=x.other;comm+=x.commission});return {inc,fuel,other,comm,exp:fuel+other,net:inc-fuel-other-comm}}
+function save(){localStorage.setItem('finora_entries',JSON.stringify(data));render()}
+function render(){let t=totals(data);$('balance').textContent=money(t.net);$('income').textContent=money(t.inc);$('expenses').textContent=money(t.exp);$('fuel').textContent=money(t.fuel);$('commission').textContent=money(t.comm);
+let list=[...data].sort((a,b)=>b.date.localeCompare(a.date));$('recordList').innerHTML=list.length?list.map(x=>`<div class="record"><div class="row"><div><b>${esc(x.party||'பதிவு')}</b><div class="muted">${x.date} · கமிஷன் ${x.rate}%</div></div><div style="text-align:right"><b class="amount">${money(x.net)}</b><button class="btn danger" onclick="removeEntry('${x.id}')">நீக்கு</button></div></div><div class="muted">வரவு ${money(x.income)} · டீசல் ${money(x.fuel)} · மற்றவை ${money(x.other)} · கமிஷன் ${money(x.commission)}</div>${x.notes?`<div class="muted">${esc(x.notes)}</div>`:''}</div>`).join(''):'<div class="empty">இன்னும் பதிவுகள் இல்லை. புதிய பதிவைச் சேர்க்கவும்.</div>';renderReport()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeEntry(id){if(confirm('இந்த பதிவை நீக்கவா?')){data=data.filter(x=>x.id!==id);save()}}
+window.removeEntry=removeEntry;
+function preview(){let i=+$('incomeInput').value||0,f=+$('fuelInput').value||0,o=+$('otherInput').value||0,r=+$('rateInput').value||0,c=i*r/100;$('previewCommission').textContent=money(c);$('previewNet').textContent=money(i-f-o-c)}
+['incomeInput','fuelInput','otherInput','rateInput'].forEach(id=>$(id).addEventListener('input',preview));
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();let income=+$('incomeInput').value||0,fuel=+$('fuelInput').value||0,other=+$('otherInput').value||0,rate=+$('rateInput').value||0,commission=income*rate/100;if(income+fuel+other===0){alert('தொகையை உள்ளிடவும்');return}data.push({id:Date.now().toString(),date:$('date').value,party:$('party').value,income,fuel,other,rate,commission,net:income-fuel-other-commission,notes:$('notes').value});save();$('entryForm').reset();$('date').value=today.toISOString().slice(0,10);$('rateInput').value=settings.rate;preview();alert('பதிவு சேமிக்கப்பட்டது!')});
+function renderReport(){let m=$('monthPick').value;let t=totals(data.filter(x=>x.date.startsWith(m)));$('reportBody').innerHTML=`<div class="summaryline"><span>மொத்த வரவு</span><b>${money(t.inc)}</b></div><div class="summaryline"><span>டீசல்</span><b>${money(t.fuel)}</b></div><div class="summaryline"><span>மற்ற செலவுகள்</span><b>${money(t.other)}</b></div><div class="summaryline"><span>கமிஷன்</span><b>${money(t.comm)}</b></div><div class="summaryline"><span><b>மீதித் தொகை</b></span><b class="amount">${money(t.net)}</b></div>`}
+$('monthPick').addEventListener('change',renderReport);$('saveSettings').onclick=()=>{settings.rate=+$('defaultRate').value||0;localStorage.setItem('finora_settings',JSON.stringify(settings));$('rateInput').value=settings.rate;preview();alert('அமைப்புகள் சேமிக்கப்பட்டன')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['entry','records','report','settings'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));if(b.dataset.tab==='report')renderReport()});
+$('csvBtn').onclick=()=>{let rows=[['Date','Description','Income','Fuel','Other expenses','Commission %','Commission','Net balance'],...data.map(x=>[x.date,x.party,x.income,x.fuel,x.other,x.rate,x.commission,x.net])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='FINORA-accounts.csv';a.click();URL.revokeObjectURL(a.href)};
+preview();render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
